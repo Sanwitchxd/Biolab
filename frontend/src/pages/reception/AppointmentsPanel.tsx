@@ -163,7 +163,9 @@ export default function AppointmentsPanel({ store, onViewPatient, onClose }: Pro
               <li>{done.order.resultsNotice ? "Se le avisará por WhatsApp cuando sus resultados estén validados." : "No se le avisará por WhatsApp de sus resultados: entregar el aviso en físico."}</li>
               {done.order.prep && <li>Preparación indicada: {done.order.prep}</li>}
             </ul>
-          ) : <p>El paciente no cuenta con WhatsApp: los avisos se entregarán de forma física en sucursal.</p>}
+          ) : <p>{digits(done.patient.phone).length === 10
+            ? "El paciente no autorizó avisos por WhatsApp: los avisos se entregarán de forma física en sucursal."
+            : "El paciente no tiene teléfono registrado: los avisos se entregarán de forma física en sucursal."}</p>}
         </div>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" onClick={() => onViewPatient(done.patient.id)}>Ver paciente</Button>

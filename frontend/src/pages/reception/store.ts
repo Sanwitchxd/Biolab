@@ -77,9 +77,9 @@ export function useReceptionStore() {
     await load();
   };
 
-  const updatePatient = async (id: string, input: { name: string; phone: string; whatsapp: boolean }) => {
+  const updatePatient = async (id: string, input: { name: string; phone: string }) => {
     await api(`/recepcion/pacientes/${id.replace(/\D/g, "").replace(/^0+/, "")}`, {
-      method: "PATCH", body: { nombre: input.name.trim(), telefono: digits(input.phone), whatsapp: input.whatsapp },
+      method: "PATCH", body: { nombre: input.name.trim(), telefono: digits(input.phone) },
     });
     await load();
   };

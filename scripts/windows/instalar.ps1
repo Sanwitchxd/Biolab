@@ -270,7 +270,14 @@ try {
       $code = Mysql-Archivo (Join-Path $Raiz "database\schema\05_mejoras.sql")
       if ($code -ne 0) { Falla "Error aplicando 05_mejoras.sql a la base existente. Tus datos no se borraron; revisa el mensaje de MySQL arriba." }
       Ok "05_mejoras.sql aplicado (nomina, mensajeria, WhatsApp y valores de referencia)"
-    } else { Ok "La base ya tiene las mejoras mas recientes" }
+    } else { Ok "La base ya tiene las mejoras de la version 2" }
+    # U4-E3: correcciones de bitacora y avisos (06_correcciones_u4.sql), solo si faltan
+    $tieneCorrecciones = Mysql-Consulta "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='biolab' AND TABLE_NAME='BITACORA' AND COLUMN_NAME='id_paciente'"
+    if ($tieneCorrecciones -eq "0") {
+      $code = Mysql-Archivo (Join-Path $Raiz "database\schema\06_correcciones_u4.sql")
+      if ($code -ne 0) { Falla "Error aplicando 06_correcciones_u4.sql a la base existente. Tus datos no se borraron; revisa el mensaje de MySQL arriba." }
+      Ok "06_correcciones_u4.sql aplicado (bitacora del gerente, pacientes y correcciones; avisos al validar)"
+    } else { Ok "La base ya tiene las correcciones de U4-E3" }
   }
   else {
     foreach ($f in (Get-ChildItem (Join-Path $Raiz "database\schema") -Filter *.sql | Sort-Object Name)) {

@@ -225,7 +225,7 @@ managementRouter.get("/bitacora", async (req, res) => {
          FROM BITACORA b
          JOIN USUARIO u       ON u.id_usuario = b.id_usuario
          LEFT JOIN ORDEN o    ON o.id_orden = b.id_orden
-         LEFT JOIN PACIENTE pa ON pa.id_paciente = o.id_paciente
+         LEFT JOIN PACIENTE pa ON pa.id_paciente = COALESCE(o.id_paciente, b.id_paciente) -- DEF-01
         ORDER BY b.id_bitacora DESC LIMIT ?`,
       [limite],
     );

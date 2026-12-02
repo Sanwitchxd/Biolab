@@ -49,13 +49,11 @@ export function createAuthRouter(): Router {
     }
     const rol = fila.rol;
 
-    // Bitácora: INICIO_SESION con la cuenta de BD del propio rol. El Gerente no tiene EXECUTE sobre
-    // sp_registrar_bitacora (ver PERMISOS.md), por eso su inicio de sesión no se registra.
-    if (rol !== "Gerente") {
-      await withConnection(rol, fila.id_usuario, (conn) =>
-        conn.query("CALL sp_registrar_bitacora(?, ?, ?, ?)", [fila.id_usuario, "INICIO_SESION", null, null]),
-      );
-    }
+    // Bitácora: INICIO_SESION con la cuenta de BD del propio rol, para los tres roles (RF-05, RF-06).
+    // U4-E3 · DEF-03: el Gerente ya tiene EXECUTE sobre sp_registrar_bitacora (06_correcciones_u4.sql).
+    await withConnection(rol, fila.id_usuario, (conn) =>
+      conn.query("CALL sp_registrar_bitacora(?, ?, ?, ?)", [fila.id_usuario, "INICIO_SESION", null, null]),
+    );
 
     porUsuario.reiniciar(claveUsuario);
     const token = firmarToken({ id: fila.id_usuario, usuario, nombre: fila.nombre_completo, rol });

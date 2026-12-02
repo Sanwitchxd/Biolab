@@ -130,19 +130,24 @@ receptionRouter.get("/datos", async (req, res) => {
 /* ------------------------------ Citas / órdenes ------------------------------ */
 
 /**
- * PATCH /api/recepcion/pacientes/:id { nombre, telefono, whatsapp }
- * Edita datos de contacto (nunca borra). El trigger de MySQL rechaza la edición mientras el paciente
- * tenga resultados validados sin entregar (RN-03) y registra el cambio en la bitácora.
+ * PATCH /api/recepcion/pacientes/:id { nombre, telefono }
+ * RF-13: solo se editan el nombre y el teléfono (nunca borra). El trigger de MySQL rechaza la edición
+ * mientras el paciente tenga resultados validados (RN-03) y registra el cambio en la bitácora.
+ * U4-E3 · DEF-02: la autorización de WhatsApp ya no se edita aquí; se captura al registrar la cita
+ * (consentimiento por orden, RN-04). Si se borra el teléfono, la autorización se retira sola.
  */
 receptionRouter.patch("/pacientes/:id", async (req, res) => {
   const id = idPositivo(req.params.id, "El paciente");
   const b = (req.body ?? {}) as Record<string, unknown>;
+  if (b.whatsapp !== undefined) {
+    throw new HttpError(400, "La autorización de WhatsApp no se modifica al editar datos; se registra al agendar la cita.", "DATOS_INVALIDOS");
+  }
   const nombre = nombrePersona(b.nombre);
-  const { telefono, whatsapp: conWhatsapp } = telefonoOpcional(b.telefono, b.whatsapp === true);
+  const { telefono } = telefonoOpcional(b.telefono, false);
   const filas = await withConnection("Recepcionista", req.user!.id, async (conn) => {
     const [r] = await conn.query<ResultSetHeader>(
-      "UPDATE PACIENTE SET nombre_completo = ?, telefono = ?, tiene_whatsapp = ? WHERE id_paciente = ?",
-      [nombre, telefono, conWhatsapp, id],
+      "UPDATE PACIENTE SET nombre_completo = ?, telefono = ?, tiene_whatsapp = IF(? IS NULL, 0, tiene_whatsapp) WHERE id_paciente = ?",
+      [nombre, telefono, telefono, id],
     );
     return r.affectedRows;
   });

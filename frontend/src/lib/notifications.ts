@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 
-export type NotificationType = "Resultado listo" | "Alerta de retoma" | "Recordatorio";
+export type NotificationType = "Resultado listo" | "Resultado validado" | "Alerta de retoma" | "Recordatorio";
 export type NotificationChannel = "WhatsApp" | "Pantalla de recepción" | "Físico en sucursal";
 export type NotificationState = "Pendiente" | "Enviada" | "Fallida" | "Atendida";
 
@@ -29,6 +29,7 @@ const MENSAJE: Record<NotificationType, (canal: NotificationChannel) => string> 
     canal === "WhatsApp" ? "Resultados listos: avisar al paciente por WhatsApp."
     : canal === "Físico en sucursal" ? "Resultados listos: paciente sin WhatsApp, avisar de forma física en sucursal."
     : "Los resultados de la orden están liberados y listos para entrega.",
+  "Resultado validado": () => "El químico validó un estudio de la orden; faltan otros estudios por validar.",
   "Alerta de retoma": () => "Una muestra tuvo una incidencia. Contactar al paciente para una nueva toma.",
   Recordatorio: (canal) => (canal === "WhatsApp" ? "Recordatorio de cita para mañana (WhatsApp)." : "Recordatorio de cita para mañana: avisar de forma física."),
 };

@@ -171,7 +171,14 @@ if db_existe; then
     "${MYSQL_ROOT[@]}" --default-character-set=utf8mb4 < "$RAIZ/database/schema/05_mejoras.sql" || falla "Error aplicando 05_mejoras.sql (tus datos no se borraron)"
     ok "05_mejoras.sql aplicado (nómina, mensajería, WhatsApp y valores de referencia)"
   else
-    ok "La base ya tiene las mejoras más recientes"
+    ok "La base ya tiene las mejoras de la versión 2"
+  fi
+  # U4-E3: correcciones de bitácora y avisos (06_correcciones_u4.sql), solo si faltan
+  if [ "$("${MYSQL_ROOT[@]}" -N -B -e "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='biolab' AND TABLE_NAME='BITACORA' AND COLUMN_NAME='id_paciente'")" = "0" ]; then
+    "${MYSQL_ROOT[@]}" --default-character-set=utf8mb4 < "$RAIZ/database/schema/06_correcciones_u4.sql" || falla "Error aplicando 06_correcciones_u4.sql (tus datos no se borraron)"
+    ok "06_correcciones_u4.sql aplicado (bitácora del gerente, pacientes y correcciones; avisos al validar)"
+  else
+    ok "La base ya tiene las correcciones de U4-E3"
   fi
 else
   for f in "$RAIZ"/database/schema/*.sql; do

@@ -34,6 +34,7 @@ const ACCIONES: Record<string, { kind: LogKind; text: string }> = {
   CAPTURAR_RESULTADO: { kind: "Resultado", text: "Capturó resultados" },
   VALIDAR_RESULTADO: { kind: "Resultado", text: "Validó resultados" },
   LIBERAR_RESULTADO: { kind: "Resultado", text: "Liberó resultados" },
+  CORREGIR_RESULTADO: { kind: "Resultado", text: "Corrigió un resultado capturado" },
   CREAR_USUARIO: { kind: "Usuarios", text: "Creó un usuario" },
   MODIFICAR_USUARIO: { kind: "Usuarios", text: "Modificó un usuario" },
   CREAR_ESTUDIO: { kind: "Usuarios", text: "Creó un estudio del catálogo" },

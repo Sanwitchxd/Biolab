@@ -24,7 +24,7 @@ Los registros no se borran: se cancelan (RN-02) o se bloquean (usuarios).
 | vw_saldo_orden | SELECT | SELECT | — |
 | vw_informe_resultado | SELECT | SELECT | — |
 
-Procedimientos (`EXECUTE`): `sp_login_usuario` (los tres), `sp_registrar_bitacora` (Recepcionista, Químico),
+Procedimientos (`EXECUTE`): `sp_login_usuario` (los tres), `sp_registrar_bitacora` (los tres; el Gerente desde 06_correcciones_u4.sql, solo para su inicio de sesión),
 `sp_crear_orden` y `sp_agregar_estudio_orden` (Recepcionista).
 
 ## ¿Cómo se protege la bitácora?
@@ -34,7 +34,10 @@ Procedimientos (`EXECUTE`): `sp_login_usuario` (los tres), `sp_registrar_bitacor
 3. Recepcionista y Químico generan entradas **sin poder leerlas**: los triggers y `sp_registrar_bitacora` se ejecutan con
    los privilegios del propietario (`SQL SECURITY DEFINER`).
 4. Se registran automáticamente: creación/cancelación/entrega/cambios de orden, estudios agregados, muestras, incidencias,
-   captura/validación/liberación de resultados, pagos, altas y cambios de pacientes, usuarios y catálogo.
+   captura/corrección/validación/liberación de resultados, pagos, altas y cambios de pacientes (con el paciente y lo que
+   cambió), usuarios, catálogo e inicios de sesión de los tres roles.
+5. El Gerente puede ejecutar `sp_registrar_bitacora` (para su `INICIO_SESION`), pero sigue sin `INSERT`, `UPDATE` ni
+   `DELETE` directos sobre `BITACORA`.
 
 ## Reglas de negocio aplicadas en la base
 

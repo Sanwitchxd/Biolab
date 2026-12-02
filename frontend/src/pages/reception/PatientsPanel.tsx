@@ -33,7 +33,7 @@ export default function PatientsPanel({ store, focusPatientId, onClose }: { stor
   const [cancelling, setCancelling] = useState<Order | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [delivering, setDelivering] = useState<Order | null>(null);
-  const [editing, setEditing] = useState<{ name: string; phone: string; whatsapp: boolean } | null>(null);
+  const [editing, setEditing] = useState<{ name: string; phone: string } | null>(null);
   const [editError, setEditError] = useState("");
   const [editBusy, setEditBusy] = useState(false);
   const [wa, setWa] = useState<{ text: string; at: string } | null>(null);
@@ -87,7 +87,7 @@ export default function PatientsPanel({ store, focusPatientId, onClose }: { stor
           <button type="button" onClick={() => { setSelectedId(null); setNotice(""); }} className="text-xs font-semibold text-blue-600 hover:underline">← Volver al directorio</button>
           <div className="flex flex-wrap items-center gap-2">
             {patient.whatsapp && digits(patient.phone).length === 10 && <Button type="button" variant="success" className="!px-3 !py-1.5 !text-xs" onClick={() => { setWa({ text: "", at: "" }); setWaError(""); }}>Enviar WhatsApp</Button>}
-            <Button type="button" variant="secondary" className="!px-3 !py-1.5 !text-xs" disabled={lock.locked} title={lock.locked ? lock.reason : ""} onClick={() => { setEditing({ name: patient.name, phone: patient.phone, whatsapp: patient.whatsapp }); setEditError(""); }}>Editar datos</Button>
+            <Button type="button" variant="secondary" className="!px-3 !py-1.5 !text-xs" disabled={lock.locked} title={lock.locked ? lock.reason : ""} onClick={() => { setEditing({ name: patient.name, phone: patient.phone }); setEditError(""); }}>Editar datos</Button>
           </div>
         </div>
         {lock.locked && <p className="mb-4 rounded-xl bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">🔒 {lock.reason}</p>}
@@ -176,7 +176,9 @@ export default function PatientsPanel({ store, focusPatientId, onClose }: { stor
         {viewing && (
           <Modal title={viewing.item.name} subtitle={`${viewing.order.folio} · ${patient.name}`} size="lg" onClose={() => setViewing(null)}
             footer={<>
-              {orderBalance(viewing.order, payments) > 0 && <span className="mr-auto text-xs text-amber-700">Impresión disponible al liquidar el saldo.</span>}
+              {orderBalance(viewing.order, payments) > 0
+                ? <span className="mr-auto text-xs text-amber-700">Impresión disponible al liquidar el saldo.</span>
+                : viewing.item.result.values.length === 0 && <span className="mr-auto text-xs text-slate-500">Estudio de laboratorio de referencia: el informe es el PDF externo que adjuntó el químico; no se genera informe impreso.</span>}
               <Button type="button" variant="secondary" onClick={() => setViewing(null)}>Cerrar</Button>
               <Button type="button" disabled={orderBalance(viewing.order, payments) > 0 || viewing.item.result.values.length === 0} onClick={() => printResult(viewing.order, viewing.item, patient)}>Imprimir informe</Button>
             </>}>
@@ -205,7 +207,7 @@ export default function PatientsPanel({ store, focusPatientId, onClose }: { stor
           <Modal title="Editar datos del paciente" subtitle={patient.id} onClose={() => setEditing(null)}
             footer={<><Button type="button" variant="secondary" onClick={() => setEditing(null)}>Cancelar</Button><Button type="button" disabled={editBusy || Boolean(nameError(editing.name)) || Boolean(phoneError(digits(editing.phone)))} onClick={async () => {
               setEditBusy(true); setEditError("");
-              try { await store.updatePatient(patient.id, { ...editing, name: squash(editing.name), whatsapp: editing.whatsapp && digits(editing.phone).length === 10 }); setEditing(null); setNotice("Datos del paciente actualizados."); } catch (e) { setEditError(errorText(e)); } finally { setEditBusy(false); }
+              try { await store.updatePatient(patient.id, { name: squash(editing.name), phone: editing.phone }); setEditing(null); setNotice("Datos del paciente actualizados."); } catch (e) { setEditError(errorText(e)); } finally { setEditBusy(false); }
             }}>Guardar cambios</Button></>}>
             {editError && <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{editError}</p>}
             <div className="grid gap-4">
@@ -214,12 +216,11 @@ export default function PatientsPanel({ store, focusPatientId, onClose }: { stor
                 {editing.name.trim() !== "" && nameError(editing.name) && <span className="text-[11px] font-normal text-red-500">{nameError(editing.name)}</span>}
               </Field>
               <Field label="Teléfono (opcional, 10 dígitos)">
-                <Input value={digits(editing.phone)} inputMode="numeric" maxLength={10} onChange={(e) => { const d = onlyDigits(e.target.value, 10); setEditing({ ...editing, phone: d, whatsapp: d.length === 10 ? editing.whatsapp : false }); }} placeholder="Sin teléfono" />
+                <Input value={digits(editing.phone)} inputMode="numeric" maxLength={10} onChange={(e) => { const d = onlyDigits(e.target.value, 10); setEditing({ ...editing, phone: d }); }} placeholder="Sin teléfono" />
                 {phoneError(digits(editing.phone)) && <span className="text-[11px] font-normal text-amber-600">{phoneError(digits(editing.phone))}</span>}
               </Field>
-              {digits(editing.phone).length === 10
-                ? <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={editing.whatsapp} onChange={(e) => setEditing({ ...editing, whatsapp: e.target.checked })} className="h-4 w-4 accent-blue-500" /> Autoriza notificaciones por WhatsApp</label>
-                : <p className="text-xs text-slate-500">Sin teléfono completo no se pueden usar avisos por WhatsApp.</p>}
+              {/* U4-E3 · DEF-02: RF-13 solo permite editar nombre y teléfono; la autorización de WhatsApp se registra al agendar la cita. */}
+              <p className="text-xs text-slate-500">Solo se corrigen el nombre y el teléfono. La autorización de avisos por WhatsApp se registra al agendar una cita{patient.whatsapp ? "; si borras el teléfono, la autorización se retira." : "."}</p>
             </div>
           </Modal>
         )}
